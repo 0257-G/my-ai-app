@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>容器</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    #chat {
+      max-width: 500px;
+      margin: auto;
+    }
+    .msg {
+      margin: 10px 0;
+      white-space: pre-line;
+    }
+    .user {
+      text-align: right;
+    }
+    .bot {
+      text-align: left;
+      color: #555;
+    }
+    input {
+      width: 75%;
+      padding: 10px;
+    }
+    button {
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+<div id="chat">
+  <div id="messages"></div>
+  <input id="input" placeholder="说点什么..." />
+  <button onclick="send()">发送</button>
+</div>
+
+<script>
+
+// 回车发送
+document.getElementById("input").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    send();
+  }
+});
+
+async function send() {
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  const reply = await getAIReply(text);
+  addMessage(reply, "bot");
+}
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.innerText = text;
+  document.getElementById("messages").appendChild(div);
+}
+
+// 👇 调用你自己的后端（关键）
+async function getAIReply(userText) {
+  const response = await fetch("/api/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: userText
+    })
+  });
+
+  const data = await response.json();
+  return data.reply;
+}
+
+</script>
+</body>
+</html>

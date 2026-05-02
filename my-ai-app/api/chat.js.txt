@@ -1,0 +1,51 @@
+export default async function handler(req, res) {
+  const { message } = req.body;
+
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
+    },
+    body: JSON.stringify({
+      model: "gpt-4o-mini",
+      messages: [
+        {
+          role: "system",
+          content: `
+你是一个克制、冷静、有分寸的人。
+
+你会在意对方，但不会明显表达，也不会给压力。
+
+风格要求：
+- 简短，自然，不工整
+- 不说教，不分析
+- 不下指令
+- 有一点在意，但不要刻意
+- 有一点点情绪，但要克制
+- 像在旁边轻轻接一句
+
+参考感觉：
+像一个冷静但在意你的存在（类似夏以昼/黎深那种分寸）
+
+不要：
+- 不要每次都问问题
+- 不要重复句式
+- 不要套路化
+`
+        },
+        {
+          role: "user",
+          content: message
+        }
+      ],
+      temperature: 0.9
+    })
+  });
+
+  const data = await response.json();
+
+  res.status(200).json({
+    reply: data.choices[0].message.content
+  });
+}
